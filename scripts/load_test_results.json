@@ -1,0 +1,78 @@
+{
+  "timestamp": "2026-11-19T16:29:09.332906+00:00",
+  "app_url": "http://127.0.0.1:8000",
+  "tiers": [
+    {
+      "vusers": 25,
+      "duration_secs": 8,
+      "total_requests": 1213,
+      "successful_requests": 976,
+      "failed_requests": 237,
+      "error_pct": 19.54,
+      "rps": 151.6,
+      "latency_p50_ms": 73.93,
+      "latency_p90_ms": 157.21,
+      "latency_p95_ms": 237.81,
+      "latency_p99_ms": 286.83
+    },
+    {
+      "vusers": 50,
+      "duration_secs": 8,
+      "total_requests": 1143,
+      "successful_requests": 929,
+      "failed_requests": 214,
+      "error_pct": 18.72,
+      "rps": 142.9,
+      "latency_p50_ms": 160.35,
+      "latency_p90_ms": 324.08,
+      "latency_p95_ms": 508.48,
+      "latency_p99_ms": 617.12
+    },
+    {
+      "vusers": 100,
+      "duration_secs": 8,
+      "total_requests": 895,
+      "successful_requests": 731,
+      "failed_requests": 164,
+      "error_pct": 18.32,
+      "rps": 111.9,
+      "latency_p50_ms": 341.59,
+      "latency_p90_ms": 722.77,
+      "latency_p95_ms": 789.24,
+      "latency_p99_ms": 1138.2
+    },
+    {
+      "vusers": 250,
+      "duration_secs": 8,
+      "total_requests": 15,
+      "successful_requests": 0,
+      "failed_requests": 15,
+      "error_pct": 100.0,
+      "rps": 1.9,
+      "latency_p50_ms": 0,
+      "latency_p90_ms": 0,
+      "latency_p95_ms": 0,
+      "latency_p99_ms": 0
+    },
+    {
+      "vusers": 500,
+      "requests": 0,
+      "rps": 0,
+      "p50": 0,
+      "p95": 0,
+      "p99": 0,
+      "error_pct": 100.0
+    }
+  ],
+  "capacity_analysis_50k_users": {
+    "registered_users_target": 50000,
+    "peak_concurrency_ratio": 0.05,
+    "peak_concurrent_active_users": 2500,
+    "average_requests_per_user_min": 6,
+    "projected_peak_rps_target": 250,
+    "single_node_measured_max_rps": 151.6,
+    "recommended_production_nodes": 2,
+    "recommended_db_pool_size": 50,
+    "recommended_postgres_shared_buffers": "4GB"
+  }
+}
