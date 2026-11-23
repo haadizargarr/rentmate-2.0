@@ -917,3 +917,177 @@ POST /api/v1/ai/support/ask
   "answered_at": "2026-11-14T12:00:00Z"
 }
 ```
+
+---
+
+## Workspace Endpoints (Phase 16 Multi-Tenancy)
+
+Endpoints for customer workspace provisioning, context resolution, and workspace switching.
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | /workspaces/my-workspaces | List all workspaces the authenticated user belongs to | Bearer Token / Cookie |
+| GET | /workspaces/active | Return the currently active workspace context for session/header | Bearer Token / Cookie |
+| POST | /workspaces | Create a new workspace owned by the current user | Bearer Token / Cookie |
+| POST | /workspaces/switch | Validate switching session context to a target workspace | Bearer Token / Cookie |
+
+### List My Workspaces
+```http
+GET /api/v1/workspaces/my-workspaces
+```
+#### Response (200 OK)
+```json
+[
+  {
+    "id": "11111111-1111-1111-1111-111111111111",
+    "name": "Acme Living",
+    "slug": "acme-living",
+    "owner_id": "22222222-2222-2222-2222-222222222222",
+    "is_active": true,
+    "created_at": "2026-11-19T20:00:00Z",
+    "updated_at": "2026-11-19T20:00:00Z",
+    "role_name": "property_owner",
+    "property_count": 3,
+    "member_count": 5
+  }
+]
+```
+
+### Create Workspace
+```http
+POST /api/v1/workspaces
+Content-Type: application/json
+
+{
+  "name": "Blue Horizon Properties"
+}
+```
+#### Response (201 Created)
+```json
+{
+  "id": "33333333-3333-3333-3333-333333333333",
+  "name": "Blue Horizon Properties",
+  "slug": "blue-horizon-properties",
+  "owner_id": "22222222-2222-2222-2222-222222222222",
+  "is_active": true,
+  "created_at": "2026-11-21T10:00:00Z",
+  "updated_at": "2026-11-21T10:00:00Z",
+  "role_name": "property_owner",
+  "property_count": 0,
+  "member_count": 1
+}
+```
+
+### Switch Active Workspace
+```http
+POST /api/v1/workspaces/switch
+Content-Type: application/json
+
+{
+  "workspace_id": "33333333-3333-3333-3333-333333333333"
+}
+```
+#### Response (200 OK)
+```json
+{
+  "workspace": {
+    "id": "33333333-3333-3333-3333-333333333333",
+    "name": "Blue Horizon Properties",
+    "slug": "blue-horizon-properties",
+    "owner_id": "22222222-2222-2222-2222-222222222222",
+    "is_active": true,
+    "created_at": "2026-11-21T10:00:00Z",
+    "updated_at": "2026-11-21T10:00:00Z",
+    "role_name": "property_owner",
+    "property_count": 0,
+    "member_count": 1
+  },
+  "active_role": "property_owner",
+  "message": "Switched to workspace 'Blue Horizon Properties'"
+}
+```
+
+---
+
+## Platform Super Admin Endpoints (Phase 16)
+
+Administrative controls restricted to users with global platform administrator privileges (`admin` role).
+
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| GET | /superadmin/stats | Platform-wide aggregate metrics (workspaces, users, properties, sessions) | Admin Only |
+| GET | /superadmin/workspaces | Paginated directory of all customer workspaces with asset counts | Admin Only |
+| POST | /superadmin/support-sessions | Initiate an audited, time-limited customer support session | Admin Only |
+| GET | /superadmin/support-sessions | List active support sessions for the authenticated administrator | Admin Only |
+| DELETE | /superadmin/support-sessions/{session_id} | Terminate and revoke an active customer support session | Admin Only |
+
+### Platform Telemetry Stats
+```http
+GET /api/v1/superadmin/stats
+```
+#### Response (200 OK)
+```json
+{
+  "total_workspaces": 12,
+  "active_workspaces": 12,
+  "total_users": 145,
+  "total_properties": 28,
+  "total_tenancies": 110,
+  "active_support_sessions": 1
+}
+```
+
+### List Customer Workspaces
+```http
+GET /api/v1/superadmin/workspaces?page=1&limit=50
+```
+#### Response (200 OK)
+```json
+[
+  {
+    "id": "11111111-1111-1111-1111-111111111111",
+    "name": "Acme Living",
+    "slug": "acme-living",
+    "owner_id": "22222222-2222-2222-2222-222222222222",
+    "is_active": true,
+    "created_at": "2026-11-19T20:00:00Z",
+    "updated_at": "2026-11-19T20:00:00Z",
+    "role_name": "superadmin",
+    "property_count": 4,
+    "member_count": 85
+  }
+]
+```
+
+### Launch Support Session
+```http
+POST /api/v1/superadmin/support-sessions
+Content-Type: application/json
+
+{
+  "workspace_id": "11111111-1111-1111-1111-111111111111",
+  "reason": "Investigating tenant lease renewal discrepancy",
+  "duration_minutes": 60,
+  "is_read_only": true
+}
+```
+#### Response (201 Created)
+```json
+{
+  "id": "44444444-4444-4444-4444-444444444444",
+  "admin_user_id": "00000000-0000-0000-0000-000000000001",
+  "workspace_id": "11111111-1111-1111-1111-111111111111",
+  "workspace_name": "Acme Living",
+  "reason": "Investigating tenant lease renewal discrepancy",
+  "is_read_only": true,
+  "is_active": true,
+  "started_at": "2026-11-21T12:00:00Z",
+  "expires_at": "2026-11-21T13:00:00Z"
+}
+```
+
+### Terminate Support Session
+```http
+DELETE /api/v1/superadmin/support-sessions/44444444-4444-4444-4444-444444444444
+```
+#### Response (204 No Content)

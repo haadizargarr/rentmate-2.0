@@ -17,7 +17,7 @@ class Settings(BaseSettings):
     """Typed application configuration loaded from the environment."""
 
     model_config = SettingsConfigDict(
-        env_file=".env",
+        env_file=(".env", "../.env", "backend/.env"),
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,

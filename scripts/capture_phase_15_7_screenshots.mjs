@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const EVIDENCE_DIR = '/Users/haadiahmadzargar/.gemini/antigravity/brain/a990ff09-0a60-4c26-b541-7452a229cb45/evidence/phase_15_7';
+const EVIDENCE_DIR = process.env.ARTIFACT_DIR || './evidence/phase_15_7';
 const BASE_URL = 'http://127.0.0.1:8000';
 
 class CDPTarget {

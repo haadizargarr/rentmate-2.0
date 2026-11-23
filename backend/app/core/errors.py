@@ -29,14 +29,34 @@ def error_payload(code: str, message: str, details: Any = None) -> dict[str, Any
 def _sanitize_validation_errors(
     errors: list[dict[str, Any]] | Any,
 ) -> list[dict[str, Any]]:
-    """Strip non-JSON-serializable values (e.g. exception objects in ``ctx``).
+    """Strip non-JSON-serializable values.
 
+    Removes raw exception objects in ``ctx`` and decodes raw bytes in ``input``.
     Pydantic v2 places the raised exception in ``ctx`` for field validators;
     handlers must not leak those objects into the JSON response.
     """
     sanitized: list[dict[str, Any]] = []
     for err in errors:
-        clean = {k: v for k, v in err.items() if k != "ctx"}
+        clean: dict[str, Any] = {}
+        for k, v in err.items():
+            if k == "ctx":
+                continue
+            if isinstance(v, bytes):
+                clean[k] = v.decode("utf-8", errors="replace")
+            elif isinstance(v, (int, float, bool, str)) or v is None:
+                clean[k] = v
+            elif isinstance(v, (list, tuple)):
+                items: list[Any] = []
+                for x in v:
+                    if isinstance(x, bytes):
+                        items.append(x.decode("utf-8", errors="replace"))
+                    elif isinstance(x, (int, float, bool, str)) or x is None:
+                        items.append(x)
+                    else:
+                        items.append(str(x))
+                clean[k] = items
+            else:
+                clean[k] = str(v)
         ctx = err.get("ctx")
         if isinstance(ctx, dict):
             clean["ctx"] = {
